@@ -154,10 +154,10 @@ export function DesktopShell(props: DesktopShellProps) {
 
   return (
     <div
-      className="ds-root hidden min-[1100px]:flex flex-1 min-h-0 overflow-hidden text-white"
+      className="ds-root cyber-shell hidden min-[1100px]:flex flex-1 min-h-0 overflow-hidden text-foreground"
       style={{
         fontFamily: "'DM Sans', system-ui, sans-serif",
-        background: '#0d1117',
+        background: 'hsl(var(--background))',
       }}
     >
       <style>{`
@@ -165,26 +165,29 @@ export function DesktopShell(props: DesktopShellProps) {
         .ds-display { font-family: 'Outfit', 'DM Sans', system-ui, sans-serif; letter-spacing: -0.02em; }
         .ds-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
         .ds-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 999px; }
-        .ds-scroll::-webkit-scrollbar-thumb:hover { background: rgba(29,185,84,0.4); }
+        .ds-scroll::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary) / 0.4); }
         .ds-sidebar-item { position: relative; }
         .ds-sidebar-item::before {
           content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%) scaleY(0);
-          width: 2px; height: 60%; background: #1DB954; border-radius: 2px;
+          width: 2px; height: 60%; background: hsl(var(--primary)); border-radius: 2px;
           transition: transform 180ms ease; transform-origin: center;
         }
         .ds-sidebar-item:hover::before, .ds-sidebar-item.is-active::before { transform: translateY(-50%) scaleY(1); }
-        .ds-play-glow:hover { box-shadow: 0 0 24px #1DB95480, 0 0 60px #1DB95430; }
+        .ds-play-glow:hover { filter: brightness(0.9); }
         .ds-song-row:hover { background: rgba(255,255,255,0.04); }
-        .ds-song-row:hover .ds-song-title { color: #1DB954; }
-        @keyframes dsPulse { 0%,100% { box-shadow: 0 0 0 0 #1DB95480; } 50% { box-shadow: 0 0 0 6px #1DB95400; } }
-        .ds-dot-pulse { animation: dsPulse 1.8s ease-in-out infinite; }
+        .ds-song-row:hover .ds-song-title { color: hsl(var(--primary)); }
       `}</style>
 
       {/* ============ LEFT SIDEBAR ============ */}
       <aside
-        className="ds-surface w-[230px] shrink-0 flex flex-col border-r"
+        className="ds-surface cyber-sidebar w-[230px] shrink-0 flex flex-col border-r"
         style={{ background: '#111318', borderColor: '#1e2530' }}
       >
+        <div className="cyber-brand">
+          <span className="cyber-wordmark">ALERIFY<span aria-hidden="true">®</span></span>
+          <span className="cyber-brand-caption">PERSONAL AUDIO SYSTEM</span>
+          <div className="cyber-brand-rule" aria-hidden="true" />
+        </div>
         {/* Top icon nav */}
         <div className="flex items-center justify-around px-4 pt-5 pb-3">
           {[
@@ -238,8 +241,7 @@ export function DesktopShell(props: DesktopShellProps) {
             }}
             className="ds-play-glow w-full py-2.5 rounded-full text-[13px] font-semibold text-black transition-all hover:scale-[1.02]"
             style={{
-              background: 'linear-gradient(135deg, #1DB954 0%, #17a349 100%)',
-              boxShadow: '0 4px 14px #1DB95440',
+              background: 'hsl(var(--primary))',
             }}
           >
             Made For You
@@ -335,7 +337,7 @@ export function DesktopShell(props: DesktopShellProps) {
         }}
       >
         {/* Header */}
-        <div className="flex items-center gap-3 px-6 pt-5 pb-4 shrink-0">
+        <div className="cyber-toolbar flex items-center gap-3 px-6 pt-5 pb-4 shrink-0">
           <button
             onClick={() => window.history.back()}
             aria-label="Go back"
@@ -355,7 +357,7 @@ export function DesktopShell(props: DesktopShellProps) {
               size={14}
               className={cn(
                 'absolute left-3.5 top-1/2 -translate-y-1/2 transition-all duration-300 ease-out',
-                searchFocused ? 'text-[#1DB954] scale-110' : 'text-[#4a5568] group-hover:text-[#8896a4]',
+                searchFocused ? 'text-primary scale-110' : 'text-muted-foreground',
               )}
             />
             <div
@@ -372,6 +374,7 @@ export function DesktopShell(props: DesktopShellProps) {
               {searchPlaceholders[placeholderIdx]}
             </div>
             <input
+              aria-label="Search songs and artists"
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
@@ -381,12 +384,12 @@ export function DesktopShell(props: DesktopShellProps) {
               onBlur={() => setSearchFocused(false)}
               className={cn(
                 'w-full pl-9 pr-4 py-2 rounded-full text-[12px] text-white focus:outline-none transition-all duration-300 ease-out',
-                searchFocused && 'shadow-[0_0_0_3px_rgba(29,185,84,0.15)]',
+                searchFocused && 'ring-1 ring-primary',
               )}
               style={{
                 background: searchFocused ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.04)',
                 backdropFilter: 'blur(12px)',
-                border: searchFocused ? '1px solid rgba(29,185,84,0.5)' : '1px solid #1e2530',
+                border: '1px solid hsl(var(--border))',
               }}
             />
           </div>
@@ -408,6 +411,10 @@ export function DesktopShell(props: DesktopShellProps) {
 
         </div>
 
+        <div className="cyber-channel" aria-hidden="true">
+          <span><span className="cyber-status-mark" /> SOUND WITHOUT LIMITS</span>
+          <span>ALERIFY / {activeView.toUpperCase()}</span>
+        </div>
         {/* Body */}
         <div className="flex-1 overflow-y-auto ds-scroll pb-32">
           {activeView === 'playlist' && currentPlaylist ? (
@@ -724,7 +731,7 @@ function PlaylistHeroAndList(props: HeroProps) {
       />
       {/* Hero */}
       <div
-        className="relative overflow-hidden rounded-2xl mb-6"
+        className="cyber-hero relative overflow-hidden rounded-2xl mb-6"
         style={{
           background: '#1a2035',
           border: '1px solid rgba(255,255,255,0.05)',
@@ -799,8 +806,7 @@ function PlaylistHeroAndList(props: HeroProps) {
                 disabled={songs.length === 0}
                 className="ds-play-glow px-7 py-2.5 rounded-full text-[12px] font-bold tracking-[0.15em] text-black transition-all hover:scale-105 disabled:opacity-40 disabled:hover:scale-100"
                 style={{
-                  background: 'linear-gradient(135deg, #1DB954 0%, #17a349 100%)',
-                  boxShadow: '0 4px 20px #1DB95460',
+                  background: 'hsl(var(--primary))',
                 }}
               >
                 PLAY
@@ -880,7 +886,7 @@ function PlaylistHeroAndList(props: HeroProps) {
                   <p
                     className={cn(
                       'ds-song-title text-[13px] font-medium truncate transition-colors',
-                      isCurrent ? 'text-[#1DB954]' : 'text-white',
+                      isCurrent ? 'text-primary' : 'text-foreground',
                     )}
                   >
                     {song.title}

@@ -130,7 +130,7 @@ const Index = () => {
     <>
     <AppBackground />
     <div className={cn(
-      "h-screen flex flex-col overflow-hidden relative z-10",
+      "cyber-desktop h-screen flex flex-col overflow-hidden relative z-10",
       "bg-black"
     )}>
       <div className="flex-1 flex overflow-hidden min-h-0">
