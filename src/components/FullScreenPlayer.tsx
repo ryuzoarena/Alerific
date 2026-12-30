@@ -42,6 +42,7 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
   const palette = useDominantPalette(loadedCoverUrl);
   const [c1, c2, c3] = triad(palette.rgb);
   const [isLiked, setIsLiked] = useState(false);
+  const [showLyrics, setShowLyrics] = useState(true);
   
   const {
     playerState,
@@ -59,6 +60,7 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
   const { currentSong, isPlaying, currentTime, duration, shuffle, repeat } = playerState;
   const lyrics = currentSong?.lyrics || [];
   const hasLyrics = lyrics.length > 0;
+  const lyricsOpen = hasLyrics && showLyrics;
 
   // Handle open/close animation
   useEffect(() => {
@@ -97,7 +99,7 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
         behavior: 'smooth'
       });
     }
-  }, [currentLyricIndex, isOpen]);
+  }, [currentLyricIndex, isOpen, showLyrics]);
 
   const handleProgressClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -167,9 +169,9 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
       `}</style>
 
       {/* Content overlay */}
-      <div className={cn('relative z-10 flex flex-col h-full overflow-y-auto', hasLyrics && 'lg:pr-[40%]')}>
+      <div className="relative z-10 flex flex-col h-full overflow-y-auto lg:grid lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-x-6 lg:px-6 lg:overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 md:p-6">
+        <div className="flex items-center justify-between p-4 md:p-6 lg:col-span-12 lg:px-0">
           <button 
             onClick={onClose}
             className="p-2 rounded-full hover:bg-white/10 transition-colors"
@@ -190,8 +192,9 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
           </button>
         </div>
 
+        <div className={cn('flex shrink-0 flex-col lg:min-h-0 lg:overflow-y-auto', lyricsOpen ? 'lg:col-span-7' : 'lg:col-span-6 lg:col-start-4')}>
         {/* Album Art - Desktop shows larger */}
-        <div className="flex-1 flex flex-col items-center justify-center px-8 md:px-16">
+        <div className="flex-1 flex flex-col items-center justify-center px-8 py-3 md:px-16">
           <div
             className="w-full max-w-[280px] md:max-w-[min(360px,40vh)] aspect-square"
             style={{ boxShadow: `-10px -10px 0 -7px ${c2}, 10px 10px 0 -7px ${c3}, 0 0 70px -10px ${c1}` }}
@@ -318,12 +321,15 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
             <ListMusic size={20} />
           </button>
           
-          {/* Show Lyrics Button - Mobile only */}
+          {/* Tombol tampilkan/sembunyikan lirik */}
           {hasLyrics && (
-            <button 
-              onClick={() => setShowMobileLyrics(true)}
-              className="md:hidden p-2 text-white/60 hover:text-white"
-              title="Show lyrics"
+            <button
+              onClick={() => setShowLyrics((v) => !v)}
+              aria-pressed={showLyrics}
+              aria-label={showLyrics ? 'Sembunyikan lirik' : 'Tampilkan lirik'}
+              title={showLyrics ? 'Sembunyikan lirik' : 'Tampilkan lirik'}
+              className="p-2 transition-colors"
+              style={{ color: showLyrics ? c1 : 'rgba(255,255,255,0.6)' }}
             >
               <Mic2 size={20} />
             </button>
@@ -334,11 +340,13 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
           </button>
         </div>
 
+        </div>
+
         {/* Lyrics Preview Section - with Show Lyrics button on mobile */}
-        {hasLyrics && (
+        {lyricsOpen && (
           <div 
             ref={lyricsContainerRef}
-            className="relative shrink-0 mx-4 md:mx-12 mb-4 bg-black/50 backdrop-blur-md p-4 md:p-6 max-h-[35vh] overflow-y-auto lg:absolute lg:m-0 lg:max-h-none lg:top-20 lg:bottom-6 lg:right-6 lg:w-[37%]"
+            className="relative shrink-0 mx-4 md:mx-12 mb-4 bg-black/50 backdrop-blur-md p-4 md:p-6 max-h-[35vh] overflow-y-auto lg:col-span-5 lg:m-0 lg:mb-6 lg:max-h-none lg:min-h-0"
             style={{ borderTop: `2px solid ${c2}` }}
           >
             <p className="text-sm text-white/60 mb-3">Lyrics</p>
