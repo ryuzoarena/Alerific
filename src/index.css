@@ -556,3 +556,9 @@
   .has-custom-bg .cyber-shell .ds-main-surface { background: hsl(var(--cyber-paper) / 0.88) !important; }
   .has-custom-bg .cyber-shell .ds-surface { background: hsl(var(--cyber-ink) / 0.9) !important; }
 }
+
+  .cyber-shell .cyber-brand-caption,
+  .cyber-shell .cyber-brand-rule,
+  .cyber-shell .cyber-wordmark > span,
+  .cyber-shell .cyber-channel { display: none; }
+  .cyber-shell .ds-main-surface section h2::before { display: none; }
