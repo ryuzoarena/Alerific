@@ -527,7 +527,6 @@ export function DesktopShell(props: DesktopShellProps) {
               <p className="text-[13px] font-semibold truncate text-white">
                 {isLoggedIn ? userName : 'Guest'}
               </p>
-              <p className="text-[10px] text-[#4a5568] uppercase tracking-wider">Premium</p>
             </div>
             <button
               onClick={onOpenSettings}
