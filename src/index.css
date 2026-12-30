@@ -468,8 +468,45 @@
   .cyber-shell .ds-main-surface section h2::before { content: ''; display: inline-block; width: 2px; height: 12px; background: hsl(var(--primary)); transform: skew(-20deg); margin-right: 9px; }
   .cyber-shell .ds-main-surface section > div:first-child > button { font: 10px ui-monospace, monospace; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; }
   .cyber-shell .ds-main-surface section > p[aria-hidden='true'] { font-family: 'Arial Black', 'DM Sans', sans-serif; font-size: clamp(34px, 3.5vw, 64px); font-style: italic; font-weight: 900; line-height: 1.08; letter-spacing: -0.065em; text-transform: uppercase; padding-top: 15px; margin-bottom: 28px; max-width: 680px; }
-  .cyber-shell .ds-main-surface section:first-child .grid > button { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 0; text-align: left; }
-  .cyber-shell .ds-main-surface section:first-child .grid > button:hover { border-color: hsl(var(--primary)); background: hsl(var(--card-hover)); }
+  .cyber-shell .ds-main-surface .cyber-quick-play-grid > button {
+    position: relative;
+    isolation: isolate;
+    min-height: 70px;
+    background: hsl(var(--cyber-ink)) !important;
+    color: hsl(var(--cyber-white)) !important;
+    border: 1px solid hsl(var(--cyber-ink)) !important;
+    border-bottom: 3px solid hsl(var(--primary)) !important;
+    border-radius: 0;
+    text-align: left;
+    box-shadow: 4px 4px 0 hsl(var(--cyber-ink) / 0.14);
+    transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  }
+  .cyber-shell .ds-main-surface .cyber-quick-play-grid > button::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 12px;
+    height: 12px;
+    background: hsl(var(--primary));
+    clip-path: polygon(25% 0, 100% 0, 100% 75%);
+    pointer-events: none;
+  }
+  .cyber-shell .ds-main-surface .cyber-quick-play-grid > button:hover {
+    border-color: hsl(var(--primary)) !important;
+    transform: translateY(-2px);
+    box-shadow: none;
+  }
+  .cyber-shell .ds-main-surface .cyber-quick-play-grid > button:focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 3px;
+  }
+  .cyber-shell .ds-main-surface .cyber-quick-play-grid > button > span {
+    color: hsl(var(--cyber-white)) !important;
+    font: 800 11px/1.2 ui-monospace, monospace;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+  }
   .cyber-shell .song-card { background: transparent; border-radius: 0; box-shadow: none; padding: 0 0 12px; }
   .cyber-shell .song-card:hover { background: transparent; transform: translateY(-3px); box-shadow: none; }
   .cyber-shell .song-card .aspect-square { border-radius: 0; box-shadow: none; border: 1px solid hsl(var(--border)); }
