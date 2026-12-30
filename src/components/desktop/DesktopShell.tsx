@@ -801,24 +801,7 @@ function PlaylistHeroAndList(props: HeroProps) {
             </p>
 
             <div className="flex items-center gap-3 flex-wrap">
-              <button
-                onClick={onPlayAll}
-                disabled={songs.length === 0}
-                className="ds-play-glow px-7 py-2.5 rounded-full text-[12px] font-bold tracking-[0.15em] text-black transition-all hover:scale-105 disabled:opacity-40 disabled:hover:scale-100"
-                style={{
-                  background: 'hsl(var(--primary))',
-                }}
-              >
-                PLAY
-              </button>
-              <button
-                onClick={onShufflePlay}
-                disabled={songs.length === 0}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-[12px] font-bold tracking-[0.15em] text-white transition-all hover:bg-white/5 disabled:opacity-40 disabled:hover:scale-100"
-                style={{ border: '1px solid rgba(255,255,255,0.25)' }}
-              >
-                <Shuffle size={15} /> SHUFFLE
-              </button>
+      
               <button className="w-9 h-9 rounded-full flex items-center justify-center text-[#8896a4] hover:text-white hover:bg-white/5 transition-colors">
                 <Download size={15} />
               </button>
@@ -834,6 +817,15 @@ function PlaylistHeroAndList(props: HeroProps) {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
+               <button
+                onClick={onPlayAll}
+                disabled={songs.length === 0}
+                aria-label="Play playlist"
+                className="ds-play-glow ml-auto w-14 h-14 flex items-center justify-center transition-all hover:scale-105 disabled:opacity-40 disabled:hover:scale-100"
+                style={{ background: 'hsl(var(--primary))' }}
+               >
+              <Play size={22} fill="currentColor" />
+            </button>
             </div>
           </div>
         </div>
