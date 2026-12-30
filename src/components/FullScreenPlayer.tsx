@@ -8,6 +8,24 @@ import { cn } from '@/lib/utils';
 import { MobileLyricsView } from './MobileLyricsView';
 import { useDominantPalette } from '@/hooks/useDominantColor';
 
+// 3 warna dari cover: warna utama, -60 derajat, dan lawannya (+180).
+function triad(rgb: string) {
+  const [r, g, b] = rgb.split(',').map((v) => Number(v) / 255);
+  const max = Math.max(r, g, b);
+  const d = max - Math.min(r, g, b);
+  let h = 0;
+  if (d) {
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+  }
+  h = Math.round(h * 60 + 360) % 360;
+  const s = d < 0.08 ? 10 : 90; // cover abu-abu tetap netral
+  return [0, 300, 180].map((turn) => `hsl(${(h + turn) % 360}, ${s}%, 60%)`);
+}
+
+const CUT = 'polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px))';
+
 interface FullScreenPlayerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -22,7 +40,7 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
   const [isAnimating, setIsAnimating] = useState(false);
   const [shouldRender, setShouldRender] = useState(false);
   const palette = useDominantPalette(loadedCoverUrl);
-  const { accent, accentSoft, accentGlow } = palette;
+  const [c1, c2, c3] = triad(palette.rgb);
   const [isLiked, setIsLiked] = useState(false);
   
   const {
@@ -118,8 +136,7 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
           : "translate-y-full opacity-0"
       )}
       style={{ 
-        background: `linear-gradient(to bottom, ${accent}, #000)`,
-        transition: 'background 0.8s ease',
+        background: '#08080c',
       }}
     >
       {/* Background with album art blur */}
@@ -134,6 +151,21 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
         />
       )}
       
+      {/* Kisi cyber */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0"
+        style={{
+          backgroundImage: `linear-gradient(${c2} 1px, transparent 1px), linear-gradient(90deg, ${c2} 1px, transparent 1px)`,
+          backgroundSize: '40px 40px',
+          opacity: 0.1,
+        }}
+      />
+      <style>{`
+        @keyframes eq { from { transform: scaleY(.12) } to { transform: scaleY(1) } }
+        @media (prefers-reduced-motion: reduce) { .eq-bar { animation: none !important } }
+      `}</style>
+
       {/* Content overlay */}
       <div className="relative z-10 flex flex-col h-full">
         {/* Header */}
@@ -161,11 +193,8 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
         {/* Album Art - Desktop shows larger */}
         <div className="flex-1 flex flex-col items-center justify-center px-8 md:px-16">
           <div
-            className="w-full max-w-[280px] md:max-w-[400px] aspect-square rounded-lg overflow-hidden shadow-2xl"
-            style={{
-              boxShadow: `0 25px 60px -15px ${accentGlow}, 0 0 80px ${accentSoft}`,
-              transition: 'box-shadow 0.8s ease',
-            }}
+            className="w-full max-w-[280px] md:max-w-[360px] aspect-square"
+            style={{ boxShadow: `-10px -10px 0 -7px ${c2}, 10px 10px 0 -7px ${c3}, 0 0 70px -10px ${c1}` }}
           >
             {loadedCoverUrl ? (
               <img 
@@ -177,6 +206,21 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
               <div className="w-full h-full bg-gradient-to-br from-primary/50 to-primary/20" />
             )}
           </div>
+        </div>
+
+        {/* Music bar: animasi hiasan, jalan saat lagu diputar */}
+        <div aria-hidden="true" className="flex items-end gap-[3px] h-10 px-6 md:px-16">
+          {Array.from({ length: 48 }, (_, i) => (
+            <span
+              key={i}
+              className="eq-bar flex-1 h-full origin-bottom"
+              style={{
+                background: [c1, c2, c3][Math.floor(i / 16)],
+                animation: `eq ${0.45 + ((i * 7) % 11) / 16}s ease-in-out ${-((i * 5) % 13) / 10}s infinite alternate`,
+                animationPlayState: isPlaying ? 'running' : 'paused',
+              }}
+            />
+          ))}
         </div>
 
         {/* Song Info */}
@@ -192,9 +236,9 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
           <button
             onClick={() => setIsLiked((v) => !v)}
             className="p-2 transition-colors"
-            style={{ color: isLiked ? accent : 'rgba(255,255,255,0.6)' }}
+            style={{ color: isLiked ? c1 : 'rgba(255,255,255,0.6)' }}
           >
-            <Heart size={24} fill={isLiked ? accent : 'none'} />
+            <Heart size={24} fill={isLiked ? c1 : 'none'} />
           </button>
         </div>
 
@@ -202,14 +246,13 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
         <div className="px-6 md:px-16">
           <div 
             onClick={handleProgressClick}
-            className="h-1 bg-white/20 rounded-full cursor-pointer group"
+            className="h-1 bg-white/20 cursor-pointer group"
           >
             <div 
-              className="h-full rounded-full relative"
+              className="h-full relative"
               style={{
                 width: `${progress}%`,
-                background: accent,
-                transition: 'background 0.8s ease',
+                background: `linear-gradient(90deg, ${c1}, ${c2}, ${c3})`,
               }}
             >
               <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -226,7 +269,7 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
           <button
             onClick={toggleShuffle}
             className="p-2 transition-colors"
-            style={{ color: shuffle ? accent : 'rgba(255,255,255,0.6)' }}
+            style={{ color: shuffle ? c2 : 'rgba(255,255,255,0.6)' }}
           >
             <Shuffle size={22} />
           </button>
@@ -240,7 +283,8 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
           
           <button
             onClick={togglePlay}
-            className="w-16 h-16 bg-white rounded-full flex items-center justify-center hover:scale-105 transition-transform"
+            style={{ background: c1, clipPath: CUT }}
+            className="w-16 h-16 flex items-center justify-center hover:scale-105 transition-transform"
           >
             {isPlaying ? (
               <Pause size={32} className="text-black" fill="currentColor" />
@@ -259,7 +303,7 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
           <button
             onClick={toggleRepeat}
             className="p-2 transition-colors"
-            style={{ color: repeat !== 'off' ? accent : 'rgba(255,255,255,0.6)' }}
+            style={{ color: repeat !== 'off' ? c2 : 'rgba(255,255,255,0.6)' }}
           >
             {repeat === 'one' ? <Repeat1 size={22} /> : <Repeat size={22} />}
           </button>
@@ -308,7 +352,7 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
                     className="text-lg md:text-xl font-bold transition-all duration-300"
                     style={{
                       color: isActive ? '#fff' : isPast ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.6)',
-                      textShadow: isActive ? `0 0 24px ${accentGlow}` : 'none',
+                      textShadow: isActive ? `0 0 24px ${c1}` : 'none',
                     }}
                   >
                     {line.text}
