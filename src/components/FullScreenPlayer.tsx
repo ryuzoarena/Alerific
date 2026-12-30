@@ -26,6 +26,11 @@ function triad(rgb: string) {
 
 const CUT = 'polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px))';
 
+const DIM = 'rgba(255,255,255,0.6)';
+const SLIDE = 'transition-all duration-500 ease-in-out motion-reduce:transition-none';
+
+const formatTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
 interface FullScreenPlayerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -39,8 +44,7 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
   const [showMobileLyrics, setShowMobileLyrics] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const [shouldRender, setShouldRender] = useState(false);
-  const palette = useDominantPalette(loadedCoverUrl);
-  const [c1, c2, c3] = triad(palette.rgb);
+  const [c1, c2, c3] = triad(useDominantPalette(loadedCoverUrl).rgb);
   const [isLiked, setIsLiked] = useState(false);
   const [showLyrics, setShowLyrics] = useState(true);
   
@@ -61,6 +65,10 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
   const lyrics = currentSong?.lyrics || [];
   const hasLyrics = lyrics.length > 0;
   const lyricsOpen = hasLyrics && showLyrics;
+  const lyricsLabel = showLyrics ? 'Sembunyikan lirik' : 'Tampilkan lirik';
+  const PlayIcon = isPlaying ? Pause : Play;
+  const RepeatIcon = repeat === 'one' ? Repeat1 : Repeat;
+  const tint = (on: boolean, color: string) => ({ color: on ? color : DIM });
 
   // Handle open/close animation
   useEffect(() => {
@@ -84,21 +92,10 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
 
   // Auto-scroll to active lyric
   useEffect(() => {
-    if (activeLyricRef.current && lyricsContainerRef.current && isOpen) {
-      const container = lyricsContainerRef.current;
-      const activeLyric = activeLyricRef.current;
-      
-      const containerHeight = container.clientHeight;
-      const lyricTop = activeLyric.offsetTop;
-      const lyricHeight = activeLyric.clientHeight;
-      
-      const scrollTo = lyricTop - containerHeight / 2 + lyricHeight / 2;
-      
-      container.scrollTo({
-        top: scrollTo,
-        behavior: 'smooth'
-      });
-    }
+    const box = lyricsContainerRef.current;
+    const line = activeLyricRef.current;
+    if (!box || !line || !isOpen) return;
+    box.scrollTo({ top: line.offsetTop - box.clientHeight / 2 + line.clientHeight / 2, behavior: 'smooth' });
   }, [currentLyricIndex, isOpen, showLyrics]);
 
   const handleProgressClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -117,12 +114,6 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
       removeSong(currentSong.id);
       onClose();
     }
-  };
-
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
   const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
@@ -192,7 +183,7 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
           </button>
         </div>
 
-        <div className={cn('flex shrink-0 flex-col lg:min-h-0 lg:overflow-y-auto', lyricsOpen ? 'lg:col-span-7' : 'lg:col-span-6 lg:col-start-4')}>
+        <div className={cn('flex shrink-0 flex-col lg:col-span-7 lg:min-h-0 lg:overflow-y-auto transition-transform duration-500 ease-in-out motion-reduce:transition-none', !lyricsOpen && 'lg:translate-x-[36%]')}>
         {/* Album Art - Desktop shows larger */}
         <div className="flex-1 flex flex-col items-center justify-center px-8 py-3 md:px-16">
           <div
@@ -239,7 +230,7 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
           <button
             onClick={() => setIsLiked((v) => !v)}
             className="p-2 transition-colors"
-            style={{ color: isLiked ? c1 : 'rgba(255,255,255,0.6)' }}
+            style={tint(isLiked, c1)}
           >
             <Heart size={24} fill={isLiked ? c1 : 'none'} />
           </button>
@@ -272,7 +263,7 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
           <button
             onClick={toggleShuffle}
             className="p-2 transition-colors"
-            style={{ color: shuffle ? c2 : 'rgba(255,255,255,0.6)' }}
+            style={tint(shuffle, c2)}
           >
             <Shuffle size={22} />
           </button>
@@ -289,11 +280,7 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
             style={{ background: c1, clipPath: CUT }}
             className="w-16 h-16 flex items-center justify-center hover:scale-105 transition-transform"
           >
-            {isPlaying ? (
-              <Pause size={32} className="text-black" fill="currentColor" />
-            ) : (
-              <Play size={32} className="text-black ml-1" fill="currentColor" />
-            )}
+            <PlayIcon size={32} className={cn('text-black', !isPlaying && 'ml-1')} fill="currentColor" />
           </button>
           
           <button
@@ -306,9 +293,9 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
           <button
             onClick={toggleRepeat}
             className="p-2 transition-colors"
-            style={{ color: repeat !== 'off' ? c2 : 'rgba(255,255,255,0.6)' }}
+            style={tint(repeat !== 'off', c2)}
           >
-            {repeat === 'one' ? <Repeat1 size={22} /> : <Repeat size={22} />}
+            <RepeatIcon size={22} />
           </button>
         </div>
 
@@ -326,10 +313,10 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
             <button
               onClick={() => setShowLyrics((v) => !v)}
               aria-pressed={showLyrics}
-              aria-label={showLyrics ? 'Sembunyikan lirik' : 'Tampilkan lirik'}
-              title={showLyrics ? 'Sembunyikan lirik' : 'Tampilkan lirik'}
+              aria-label={lyricsLabel}
+              title={lyricsLabel}
               className="p-2 transition-colors"
-              style={{ color: showLyrics ? c1 : 'rgba(255,255,255,0.6)' }}
+              style={tint(showLyrics, c1)}
             >
               <Mic2 size={20} />
             </button>
@@ -343,10 +330,10 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
         </div>
 
         {/* Lyrics Preview Section - with Show Lyrics button on mobile */}
-        {lyricsOpen && (
+        {hasLyrics && (
           <div 
             ref={lyricsContainerRef}
-            className="relative shrink-0 mx-4 md:mx-12 mb-4 bg-black/50 backdrop-blur-md p-4 md:p-6 max-h-[35vh] overflow-y-auto lg:col-span-5 lg:m-0 lg:mb-6 lg:max-h-none lg:min-h-0"
+            className={cn('relative shrink-0 mx-4 md:mx-12 mb-4 bg-black/50 backdrop-blur-md p-4 md:p-6 max-h-[35vh] overflow-y-auto lg:col-span-5 lg:m-0 lg:mb-6 lg:max-h-none lg:min-h-0', SLIDE, !lyricsOpen && 'invisible opacity-0 max-h-0 max-lg:!py-0 max-lg:!mb-0 lg:translate-x-12')}
             style={{ borderTop: `2px solid ${c2}` }}
           >
             <p className="text-sm text-white/60 mb-3">Lyrics</p>
