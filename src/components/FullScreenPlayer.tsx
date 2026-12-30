@@ -167,7 +167,7 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
       `}</style>
 
       {/* Content overlay */}
-      <div className="relative z-10 flex flex-col h-full">
+      <div className={cn('relative z-10 flex flex-col h-full overflow-y-auto', hasLyrics && 'lg:pr-[40%]')}>
         {/* Header */}
         <div className="flex items-center justify-between p-4 md:p-6">
           <button 
@@ -193,7 +193,7 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
         {/* Album Art - Desktop shows larger */}
         <div className="flex-1 flex flex-col items-center justify-center px-8 md:px-16">
           <div
-            className="w-full max-w-[280px] md:max-w-[360px] aspect-square"
+            className="w-full max-w-[280px] md:max-w-[min(360px,40vh)] aspect-square"
             style={{ boxShadow: `-10px -10px 0 -7px ${c2}, 10px 10px 0 -7px ${c3}, 0 0 70px -10px ${c1}` }}
           >
             {loadedCoverUrl ? (
@@ -338,21 +338,23 @@ export function FullScreenPlayer({ isOpen, onClose, loadedCoverUrl, audioRef }: 
         {hasLyrics && (
           <div 
             ref={lyricsContainerRef}
-            className="mx-4 md:mx-12 mb-4 bg-white/10 backdrop-blur-md rounded-2xl p-4 md:p-6 max-h-[35vh] overflow-y-auto"
+            className="relative shrink-0 mx-4 md:mx-12 mb-4 bg-black/50 backdrop-blur-md p-4 md:p-6 max-h-[35vh] overflow-y-auto lg:absolute lg:m-0 lg:max-h-none lg:top-20 lg:bottom-6 lg:right-6 lg:w-[37%]"
+            style={{ borderTop: `2px solid ${c2}` }}
           >
-            <p className="text-sm text-white/60 mb-3">Lyrics Preview</p>
+            <p className="text-sm text-white/60 mb-3">Lyrics</p>
             <div className="space-y-3">
-              {lyrics.slice(0, 5).map((line, index) => {
+              {lyrics.map((line, index) => {
                 const isActive = index === currentLyricIndex;
                 const isPast = index < currentLyricIndex;
                 return (
                   <p
                     key={index}
                     ref={isActive ? activeLyricRef : null}
-                    className="text-lg md:text-xl font-bold transition-all duration-300"
+                    className="text-lg md:text-2xl font-bold border-l-4 pl-3 transition-all duration-300"
                     style={{
                       color: isActive ? '#fff' : isPast ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.6)',
                       textShadow: isActive ? `0 0 24px ${c1}` : 'none',
+                      borderColor: isActive ? c1 : 'transparent',
                     }}
                   >
                     {line.text}
