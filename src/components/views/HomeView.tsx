@@ -186,25 +186,6 @@ export function HomeView({ isDeleteMode, onArtistClick, onAvatarClick, isLoggedI
           </div>
         </section>
 
-        {/* AI Mixes — desktop only */}
-        <section className="mb-8 hidden lg:block">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold text-white">AI Mixes</h2>
-            <button className="text-sm font-semibold text-[#b3b3b3] hover:text-white transition-colors">
-              Show all
-            </button>
-          </div>
-          {isLoading ? (
-            <SkeletonMixCards />
-          ) : (
-            <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
-              {aiMixes.map((mix) => (
-                <AIMixCard key={mix.title} {...mix} />
-              ))}
-            </div>
-          )}
-        </section>
-
         {/* Recently Played */}
         {recentlyPlayedSongs.length > 0 && (
           <section className="mb-6 lg:mb-8">
@@ -322,13 +303,13 @@ export function HomeView({ isDeleteMode, onArtistClick, onAvatarClick, isLoggedI
           </section>
         )}
 
-        {/* Made For You */}
+        {/* Love Mommy */}
         {madeForYou.length > 0 && (
           <section className="mb-6 lg:mb-8">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <TrendingUp size={20} className={cn("lg:text-white/70", timeTheme.accentColor)} />
-                <h2 className="text-xl font-bold text-white">Made For You</h2>
+                <h2 className="text-xl font-bold text-white">Love Mommy</h2>
               </div>
               <button className="hidden lg:block text-sm font-semibold text-[#b3b3b3] hover:text-white transition-colors">
                 Show all
