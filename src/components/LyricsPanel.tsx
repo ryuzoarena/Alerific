@@ -28,13 +28,18 @@ export function LyricsPanel({ isOpen, onClose, loadedCoverUrl }: LyricsPanelProp
     box.scrollTo({ top: line.offsetTop - box.clientHeight / 2 + line.clientHeight / 2, behavior: 'smooth' });
   }, [currentLyricIndex, isOpen]);
 
-  if (!isOpen) return null;
-
   const lyrics = currentSong?.lyrics || [];
   const cover = loadedCoverUrl || currentSong?.coverUrl;
 
   return (
-    <div className="relative isolate w-96 max-w-full h-full min-h-0 flex flex-col overflow-hidden bg-[#0d0e12] text-white animate-slide-up">
+    // Panel tetap terpasang saat tertutup supaya bisa dianimasikan keluar.
+    <div
+      className={cn(
+        'h-full min-h-0 overflow-hidden transition-all duration-500 ease-in-out motion-reduce:transition-none',
+        isOpen ? 'w-96 opacity-100' : 'invisible w-0 opacity-0'
+      )}
+    >
+    <div className="relative isolate w-96 h-full min-h-0 flex flex-col overflow-hidden bg-[#0d0e12] text-white">
       {/* Latar: cover buram di balik kaca bergalur */}
       {cover && (
         <img src={cover} alt="" className="absolute inset-0 -z-20 w-full h-full object-cover scale-125 blur-2xl saturate-150" />
@@ -95,6 +100,7 @@ export function LyricsPanel({ isOpen, onClose, loadedCoverUrl }: LyricsPanelProp
           )}
         </div>
       </div>
+    </div>
     </div>
   );
 }
