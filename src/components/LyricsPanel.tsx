@@ -9,7 +9,6 @@ interface LyricsPanelProps {
   loadedCoverUrl?: string | null;
 }
 
-// Kaca bergalur: tiap galur 22px, gelap di tepi dan terang di tengah.
 const FLUTES = 'repeating-linear-gradient(90deg, rgba(0,0,0,.45) 0, rgba(255,255,255,.12) 7px, rgba(255,255,255,.02) 13px, rgba(0,0,0,.45) 22px)';
 const RED = 'hsl(var(--primary))';
 const CUT = 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))';
@@ -20,7 +19,6 @@ export function LyricsPanel({ isOpen, onClose, loadedCoverUrl }: LyricsPanelProp
   const lyricsContainerRef = useRef<HTMLDivElement>(null);
   const activeLyricRef = useRef<HTMLParagraphElement>(null);
 
-  // Auto-scroll ke baris yang sedang dinyanyikan
   useEffect(() => {
     const box = lyricsContainerRef.current;
     const line = activeLyricRef.current;
@@ -32,7 +30,7 @@ export function LyricsPanel({ isOpen, onClose, loadedCoverUrl }: LyricsPanelProp
   const cover = loadedCoverUrl || currentSong?.coverUrl;
 
   return (
-    // Panel tetap terpasang saat tertutup supaya bisa dianimasikan keluar.
+    
     <div
       className={cn(
         'h-full min-h-0 overflow-hidden transition-all duration-500 ease-in-out motion-reduce:transition-none',
@@ -40,7 +38,7 @@ export function LyricsPanel({ isOpen, onClose, loadedCoverUrl }: LyricsPanelProp
       )}
     >
     <div className="relative isolate w-96 h-full min-h-0 flex flex-col overflow-hidden bg-[#0d0e12] text-white">
-      {/* Latar: cover buram di balik kaca bergalur */}
+      {/* Latar */}
       {cover && (
         <img src={cover} alt="" className="absolute inset-0 -z-20 w-full h-full object-cover scale-125 blur-2xl saturate-150" />
       )}
@@ -69,7 +67,7 @@ export function LyricsPanel({ isOpen, onClose, loadedCoverUrl }: LyricsPanelProp
         </div>
       )}
 
-      {/* Lirik, dengan siku sudut */}
+      {/* Lirik */}
       <div className="relative flex-1 min-h-0 m-3 mt-0 bg-black/45">
         <span aria-hidden="true" className="absolute left-0 top-0 w-5 h-5 border-l-2 border-t-2" style={{ borderColor: RED }} />
         <span aria-hidden="true" className="absolute right-0 bottom-0 w-5 h-5 border-r-2 border-b-2" style={{ borderColor: RED }} />
