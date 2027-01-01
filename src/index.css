@@ -575,7 +575,7 @@
 }
 
  .cyber-shell .ds-main-surface button[class*='bg-black/40'] {
-   background: #ae0001;
+   background: #f9fafc;
    border: 1px solid hsl(0 0% 6% / .14);
    border-radius: 0;
    clip-path: polygon(0 0, calc(100% -14px)0, 100% 14px, 100% 100%, 0 100%);
