@@ -664,6 +664,15 @@ export function DesktopShell(props: DesktopShellProps) {
   );
 }
 
+const CUT = 'polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px))';
+
+// Speckled graphite: dua lapis bintik (terang dan gelap) di atas abu-abu arang.
+const speck = (tone: number, freq: number, seed: number) =>
+  `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='${freq}' numOctaves='2' seed='${seed}' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 ${tone} 0 0 0 0 ${tone} 0 0 0 0 ${tone} 0 0 0 5 -3.1'/></filter><rect width='200' height='200' filter='url(#n)' opacity='.4'/></svg>`
+  )}")`;
+const SPECKLE = `${speck(0.8, 0.7, 3)}, ${speck(0, 0.55, 11)}, #26282c`;
+
 // ===================== Hero + Song List =====================
 interface HeroProps {
   playlist: Playlist;
@@ -729,104 +738,59 @@ function PlaylistHeroAndList(props: HeroProps) {
         playlistId={playlist.id}
       />
       {/* Hero */}
-      <div
-        className="cyber-hero relative overflow-hidden rounded-2xl mb-6"
-        style={{
-          background: '#1a2035',
-          border: '1px solid rgba(255,255,255,0.05)',
-        }}
-      >
-        {/* Atmospheric bg */}
-        <div className="absolute inset-0">
-          {playlist.coverUrl || songs[0]?.coverUrl ? (
-            <img
-              src={playlist.coverUrl || songs[0]?.coverUrl}
-              alt=""
-              className="w-full h-full object-cover scale-110"
-              style={{ filter: 'blur(24px) brightness(0.55)' }}
-            />
-          ) : (
-            <div
-              className="w-full h-full"
-              style={{
-                background:
-                  'radial-gradient(ellipse at 30% 50%, #1DB95430 0%, transparent 60%), linear-gradient(135deg, #1a2035, #0d1117)',
-              }}
-            />
-          )}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(90deg, #0d1117 0%, rgba(13,17,23,0.85) 40%, rgba(13,17,23,0.4) 100%)',
-            }}
-          />
-        </div>
-
-        <div className="relative p-8 flex items-end gap-8 min-h-[280px]">
-          <div className="shrink-0 hidden md:block">
-            <div
-              className="rounded-xl overflow-hidden"
-              style={{ boxShadow: '0 20px 60px rgba(0,0,0,0.7)' }}
-            >
-              <PlaylistCoverArt
-                playlist={playlist}
-                songs={songs}
-                size={180}
-                rounded="rounded-xl"
-              />
-            </div>
+      <div className="cyber-hero relative overflow-hidden mb-6">
+        <div className="relative flex items-end gap-6 p-6 min-h-[240px]" style={{ background: SPECKLE }}>
+          {/* Hiasan cybercore: kisi, arsiran merah, dan siku sudut */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-28 w-40" style={{ background: 'repeating-linear-gradient(135deg, hsl(var(--primary) / .4) 0 3px, transparent 3px 12px)', clipPath: 'polygon(60% 0, 100% 0, 40% 100%, 0 100%)' }} />
+          <span aria-hidden="true" className="pointer-events-none absolute left-2 top-2 w-5 h-5 border-l-2 border-t-2" style={{ borderColor: 'hsl(var(--primary))' }} />
+          <span aria-hidden="true" className="pointer-events-none absolute left-2 bottom-2 w-5 h-5 border-l-2 border-b-2" style={{ borderColor: 'hsl(var(--primary))' }} />
+          <div className="relative shrink-0" style={{ clipPath: CUT }}>
+            <PlaylistCoverArt playlist={playlist} songs={songs} size={160} rounded="rounded-none" />
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-[10px] font-bold tracking-[0.25em] text-[#8896a4] mb-3">
-              PLAYLIST
-            </p>
-            <h1
-              className="ds-display text-5xl font-extrabold text-white mb-2 truncate"
-              style={{ textShadow: '0 4px 24px rgba(0,0,0,0.6)' }}
-            >
+          <div className="relative flex-1 min-w-0 pr-24">
+            <h1 className="ds-display text-5xl font-extrabold text-white mb-2 truncate">
               {playlist.name}
             </h1>
-            <p className="text-[14px] text-[#8896a4] mb-3 truncate">
+            <p className="text-[14px] text-[#c4c7cc] truncate">
               {playlist.description || 'Forget the traffic stress.'}
             </p>
-            <p className="text-[12px] text-[#8896a4] mb-5">
+            <p className="text-[12px] text-[#c4c7cc] mt-1">
               Created by{' '}
               <span className="text-white font-medium">
                 {playlist.owner_username || 'Alerify'}
               </span>{' '}
               • {songs.length} {songs.length === 1 ? 'song' : 'songs'}
-              {songs.length > 0 && <> , {totalDuration(songs)}</>}
+              {songs.length > 0 && <>, {totalDuration(songs)}</>}
             </p>
 
-            <div className="flex items-center gap-3 flex-wrap">
-      
-              <button className="w-9 h-9 rounded-full flex items-center justify-center text-[#8896a4] hover:text-white hover:bg-white/5 transition-colors">
-                <Download size={15} />
-              </button>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button className="w-9 h-9 rounded-full flex items-center justify-center text-[#8896a4] hover:text-white hover:bg-white/5 transition-colors">
-                    <MoreHorizontal size={15} />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="bg-[#1a2035] border-white/10 text-white">
-                  <DropdownMenuItem onClick={() => setShowAddSongs(true)} className="cursor-pointer focus:bg-white/10 focus:text-white">
-                    <Plus size={14} className="mr-2" /> Add songs to playlist
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-               <button
+          </div>
+
+              <button
                 onClick={onPlayAll}
                 disabled={songs.length === 0}
                 aria-label="Play playlist"
-                className="ds-play-glow ml-auto w-14 h-14 flex items-center justify-center transition-all hover:scale-105 disabled:opacity-40 disabled:hover:scale-100"
-                style={{ background: 'hsl(var(--primary))' }}
-               >
-              <Play size={22} fill="currentColor" />
-            </button>
-            </div>
-          </div>
+                className="ds-play-glow absolute right-6 bottom-6 w-16 h-16 flex items-center justify-center transition-all hover:scale-105 disabled:opacity-40 disabled:hover:scale-100"
+                style={{ background: 'hsl(var(--primary))', clipPath: CUT }}
+              >
+                <Play size={24} fill="currentColor" />
+              </button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button aria-label="More options" className="absolute right-6 top-6 w-10 h-10 flex items-center justify-center text-[#c4c7cc] hover:text-white hover:bg-white/10 transition-colors">
+                    <MoreHorizontal size={18} />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="bg-[#1a2035] border-white/10 text-white">
+                  <DropdownMenuItem onClick={() => setShowAddSongs(true)} className="cursor-pointer focus:bg-white/10 focus:text-white">
+                    <Plus size={14} className="mr-2" /> Add songs to playlist
+                  </DropdownMenuItem>
+                  {/* shortcut: belum ada fungsi unduh, hapus "disabled" setelah onClick dibuat */}
+                  <DropdownMenuItem disabled>
+                    <Download size={14} className="mr-2" /> Download playlist
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
         </div>
       </div>
 
