@@ -7,7 +7,7 @@ import { useMusicStore } from '@/stores/musicStore';
 import { Song, LyricLine } from '@/types/music';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
-import { uploadAudioFile, uploadCoverImage, getAudioUrl, getCoverUrl } from '@/lib/cloudStorage';
+import { uploadAudioFile, uploadCoverImage, getAudioUrl, getCoverUrl, deleteAudioFromCloud, deleteCoverFromCloud } from '@/lib/cloudStorage';
 import { extractMetadata } from '@/lib/metadataExtractor';
 import { compressImage } from '@/lib/imageCompress';
 import { parseLyrics, isLRC } from '@/lib/lyricsParser';
@@ -205,7 +205,11 @@ export function UploadDialog({ isOpen, onClose }: UploadDialogProps) {
         lyrics: parsedLyrics.length > 0 ? JSON.stringify(parsedLyrics) : null,
       } as any);
 
-      if (insertError) throw insertError;
+      if (insertError) {
+        // Do not leave public files behind for a song that was never saved.
+        await Promise.all([deleteAudioFromCloud(audioPath), coverPath ? deleteCoverFromCloud(coverPath) : undefined]);
+        throw insertError;
+      }
 
       const newSong: Song = {
         id: songId,
@@ -226,7 +230,8 @@ export function UploadDialog({ isOpen, onClose }: UploadDialogProps) {
       toast.success(`✓ ${songTitle} berhasil diupload`);
     } catch (err: any) {
       console.error('Upload error:', err);
-      updateItem(item.id, { status: 'error', error: err?.message || 'Upload gagal' });
+      const message = /row-level security/i.test(err?.message) ? 'Hanya admin yang bisa upload lagu' : err?.message || 'Upload gagal';
+      updateItem(item.id, { status: 'error', error: message });
       toast.error(`Gagal upload ${item.title}`);
     }
   };
