@@ -6,34 +6,34 @@
 import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.26.1";
 
 // src/lib/mcp/tools/search-songs.ts
+import { createClient } from "npm:@supabase/supabase-js@^2.95.3";
 import { defineTool } from "npm:@lovable.dev/mcp-js@0.26.1";
 import { z } from "npm:zod@^4.4.3";
 
 // src/lib/mcp/supabase.ts
-import { createClient } from "npm:@supabase/supabase-js@^2.95.3";
-function runtimeEnv(name) {
+function runtimeEnv() {
   const runtime = globalThis;
-  return runtime.Deno?.env?.get?.(name) ?? runtime.process?.env?.[name];
-}
-function configuredEnv(names) {
-  for (const name of names) {
-    const value = runtimeEnv(name)?.trim();
-    if (value) return value;
-  }
-  return void 0;
+  return {
+    SUPABASE_URL: runtime.Deno?.env?.get?.("SUPABASE_URL") ?? runtime.process?.env?.SUPABASE_URL,
+    VITE_SUPABASE_URL: runtime.Deno?.env?.get?.("VITE_SUPABASE_URL") ?? runtime.process?.env?.VITE_SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY: runtime.Deno?.env?.get?.("SUPABASE_PUBLISHABLE_KEY") ?? runtime.process?.env?.SUPABASE_PUBLISHABLE_KEY,
+    VITE_SUPABASE_PUBLISHABLE_KEY: runtime.Deno?.env?.get?.("VITE_SUPABASE_PUBLISHABLE_KEY") ?? runtime.process?.env?.VITE_SUPABASE_PUBLISHABLE_KEY,
+    SUPABASE_PUBLISHABLE_KEYS: runtime.Deno?.env?.get?.("SUPABASE_PUBLISHABLE_KEYS") ?? runtime.process?.env?.SUPABASE_PUBLISHABLE_KEYS,
+    SUPABASE_ANON_KEY: runtime.Deno?.env?.get?.("SUPABASE_ANON_KEY") ?? runtime.process?.env?.SUPABASE_ANON_KEY,
+    VITE_SUPABASE_ANON_KEY: runtime.Deno?.env?.get?.("VITE_SUPABASE_ANON_KEY") ?? runtime.process?.env?.VITE_SUPABASE_ANON_KEY
+  };
 }
 function supabaseProjectUrl() {
-  const url = configuredEnv(["SUPABASE_URL", "VITE_SUPABASE_URL"]);
+  const env = runtimeEnv();
+  const url = env.SUPABASE_URL?.trim() || env.VITE_SUPABASE_URL?.trim();
   if (!url) throw new Error("SUPABASE_URL (or VITE_SUPABASE_URL) is required");
   return url;
 }
 function supabasePublishableKey() {
-  const direct = configuredEnv([
-    "SUPABASE_PUBLISHABLE_KEY",
-    "VITE_SUPABASE_PUBLISHABLE_KEY"
-  ]);
+  const env = runtimeEnv();
+  const direct = env.SUPABASE_PUBLISHABLE_KEY?.trim() || env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
   if (direct) return direct;
-  const keyset = runtimeEnv("SUPABASE_PUBLISHABLE_KEYS");
+  const keyset = env.SUPABASE_PUBLISHABLE_KEYS;
   if (keyset) {
     try {
       const parsed = JSON.parse(keyset);
@@ -45,17 +45,9 @@ function supabasePublishableKey() {
     } catch {
     }
   }
-  const legacy = configuredEnv(["SUPABASE_ANON_KEY", "VITE_SUPABASE_ANON_KEY"]);
+  const legacy = env.SUPABASE_ANON_KEY?.trim() || env.VITE_SUPABASE_ANON_KEY?.trim();
   if (legacy) return legacy;
   throw new Error("SUPABASE_PUBLISHABLE_KEY, SUPABASE_PUBLISHABLE_KEYS, or SUPABASE_ANON_KEY is required");
-}
-function supabaseForUser(ctx) {
-  const token = ctx.getToken();
-  if (!token) throw new Error("supabaseForUser requires a verified OAuth token");
-  return createClient(supabaseProjectUrl(), supabasePublishableKey(), {
-    global: { headers: { Authorization: `Bearer ${token}` } },
-    auth: { persistSession: false, autoRefreshToken: false }
-  });
 }
 
 // src/lib/mcp/tools/search-songs.ts
@@ -72,7 +64,12 @@ var search_songs_default = defineTool({
     if (!ctx.isAuthenticated()) {
       return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     }
-    const supabase = supabaseForUser(ctx);
+    const token = ctx.getToken();
+    if (!token) throw new Error("A verified OAuth token is required");
+    const supabase = createClient(supabaseProjectUrl(), supabasePublishableKey(), {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
     const pattern = `"%${query.replace(/["\\%_]/g, "")}%"`;
     const { data, error } = await supabase.from("songs").select("id, title, artist, album, duration").or(`title.ilike.${pattern},artist.ilike.${pattern},album.ilike.${pattern}`).limit(limit ?? 20);
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
@@ -84,6 +81,7 @@ var search_songs_default = defineTool({
 });
 
 // src/lib/mcp/tools/list-playlists.ts
+import { createClient as createClient2 } from "npm:@supabase/supabase-js@^2.95.3";
 import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.26.1";
 import { z as z2 } from "npm:zod@^4.4.3";
 var list_playlists_default = defineTool2({
@@ -98,7 +96,12 @@ var list_playlists_default = defineTool2({
     if (!ctx.isAuthenticated()) {
       return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     }
-    const supabase = supabaseForUser(ctx);
+    const token = ctx.getToken();
+    if (!token) throw new Error("A verified OAuth token is required");
+    const supabase = createClient2(supabaseProjectUrl(), supabasePublishableKey(), {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
     const { data, error } = await supabase.from("playlists").select("id, name, description, is_public, play_count, created_at").eq("owner_id", ctx.getUserId()).order("created_at", { ascending: false }).limit(limit ?? 50);
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     return {
@@ -109,6 +112,7 @@ var list_playlists_default = defineTool2({
 });
 
 // src/lib/mcp/tools/get-playlist-songs.ts
+import { createClient as createClient3 } from "npm:@supabase/supabase-js@^2.95.3";
 import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.26.1";
 import { z as z3 } from "npm:zod@^4.4.3";
 var get_playlist_songs_default = defineTool3({
@@ -123,7 +127,12 @@ var get_playlist_songs_default = defineTool3({
     if (!ctx.isAuthenticated()) {
       return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     }
-    const supabase = supabaseForUser(ctx);
+    const token = ctx.getToken();
+    if (!token) throw new Error("A verified OAuth token is required");
+    const supabase = createClient3(supabaseProjectUrl(), supabasePublishableKey(), {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
     const { data, error } = await supabase.from("playlist_songs").select("position, songs(id, title, artist, album, duration)").eq("playlist_id", playlist_id).order("position", { ascending: true });
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     const songs = (data ?? []).map((row) => ({
@@ -138,6 +147,7 @@ var get_playlist_songs_default = defineTool3({
 });
 
 // src/lib/mcp/tools/create-playlist.ts
+import { createClient as createClient4 } from "npm:@supabase/supabase-js@^2.95.3";
 import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.26.1";
 import { z as z4 } from "npm:zod@^4.4.3";
 var create_playlist_default = defineTool4({
@@ -154,7 +164,12 @@ var create_playlist_default = defineTool4({
     if (!ctx.isAuthenticated()) {
       return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     }
-    const supabase = supabaseForUser(ctx);
+    const token = ctx.getToken();
+    if (!token) throw new Error("A verified OAuth token is required");
+    const supabase = createClient4(supabaseProjectUrl(), supabasePublishableKey(), {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
     const { data, error } = await supabase.from("playlists").insert({
       owner_id: ctx.getUserId(),
       name,
@@ -170,6 +185,7 @@ var create_playlist_default = defineTool4({
 });
 
 // src/lib/mcp/tools/add-song-to-playlist.ts
+import { createClient as createClient5 } from "npm:@supabase/supabase-js@^2.95.3";
 import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@0.26.1";
 import { z as z5 } from "npm:zod@^4.4.3";
 var add_song_to_playlist_default = defineTool5({
@@ -185,7 +201,12 @@ var add_song_to_playlist_default = defineTool5({
     if (!ctx.isAuthenticated()) {
       return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     }
-    const supabase = supabaseForUser(ctx);
+    const token = ctx.getToken();
+    if (!token) throw new Error("A verified OAuth token is required");
+    const supabase = createClient5(supabaseProjectUrl(), supabasePublishableKey(), {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
     const { data: last } = await supabase.from("playlist_songs").select("position").eq("playlist_id", playlist_id).order("position", { ascending: false }).limit(1).maybeSingle();
     const position = (last?.position ?? -1) + 1;
     const { data, error } = await supabase.from("playlist_songs").insert({ playlist_id, song_id, position }).select("playlist_id, song_id, position").single();

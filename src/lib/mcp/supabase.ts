@@ -1,37 +1,41 @@
-import { createClient } from "@supabase/supabase-js";
-import type { ToolContext } from "@lovable.dev/mcp-js";
-
 type RuntimeGlobals = typeof globalThis & {
   Deno?: { env?: { get?: (name: string) => string | undefined } };
   process?: { env?: Record<string, string | undefined> };
 };
 
-function runtimeEnv(name: string): string | undefined {
+function runtimeEnv() {
   const runtime = globalThis as RuntimeGlobals;
-  return runtime.Deno?.env?.get?.(name) ?? runtime.process?.env?.[name];
+  return {
+    SUPABASE_URL:
+      runtime.Deno?.env?.get?.("SUPABASE_URL") ?? runtime.process?.env?.SUPABASE_URL,
+    VITE_SUPABASE_URL:
+      runtime.Deno?.env?.get?.("VITE_SUPABASE_URL") ?? runtime.process?.env?.VITE_SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY:
+      runtime.Deno?.env?.get?.("SUPABASE_PUBLISHABLE_KEY") ?? runtime.process?.env?.SUPABASE_PUBLISHABLE_KEY,
+    VITE_SUPABASE_PUBLISHABLE_KEY:
+      runtime.Deno?.env?.get?.("VITE_SUPABASE_PUBLISHABLE_KEY") ?? runtime.process?.env?.VITE_SUPABASE_PUBLISHABLE_KEY,
+    SUPABASE_PUBLISHABLE_KEYS:
+      runtime.Deno?.env?.get?.("SUPABASE_PUBLISHABLE_KEYS") ?? runtime.process?.env?.SUPABASE_PUBLISHABLE_KEYS,
+    SUPABASE_ANON_KEY:
+      runtime.Deno?.env?.get?.("SUPABASE_ANON_KEY") ?? runtime.process?.env?.SUPABASE_ANON_KEY,
+    VITE_SUPABASE_ANON_KEY:
+      runtime.Deno?.env?.get?.("VITE_SUPABASE_ANON_KEY") ?? runtime.process?.env?.VITE_SUPABASE_ANON_KEY,
+  };
 }
 
-function configuredEnv(names: readonly string[]): string | undefined {
-  for (const name of names) {
-    const value = runtimeEnv(name)?.trim();
-    if (value) return value;
-  }
-  return undefined;
-}
-
-function supabaseProjectUrl(): string {
-  const url = configuredEnv(["SUPABASE_URL", "VITE_SUPABASE_URL"]);
+export function supabaseProjectUrl(): string {
+  const env = runtimeEnv();
+  const url = env.SUPABASE_URL?.trim() || env.VITE_SUPABASE_URL?.trim();
   if (!url) throw new Error("SUPABASE_URL (or VITE_SUPABASE_URL) is required");
   return url;
 }
 
-function supabasePublishableKey(): string {
-  const direct = configuredEnv([
-    "SUPABASE_PUBLISHABLE_KEY",
-    "VITE_SUPABASE_PUBLISHABLE_KEY",
-  ]);
+export function supabasePublishableKey(): string {
+  const env = runtimeEnv();
+  const direct =
+    env.SUPABASE_PUBLISHABLE_KEY?.trim() || env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
   if (direct) return direct;
-  const keyset = runtimeEnv("SUPABASE_PUBLISHABLE_KEYS");
+  const keyset = env.SUPABASE_PUBLISHABLE_KEYS;
   if (keyset) {
     try {
       const parsed: unknown = JSON.parse(keyset);
@@ -46,16 +50,7 @@ function supabasePublishableKey(): string {
       // fall through to legacy names
     }
   }
-  const legacy = configuredEnv(["SUPABASE_ANON_KEY", "VITE_SUPABASE_ANON_KEY"]);
+  const legacy = env.SUPABASE_ANON_KEY?.trim() || env.VITE_SUPABASE_ANON_KEY?.trim();
   if (legacy) return legacy;
   throw new Error("SUPABASE_PUBLISHABLE_KEY, SUPABASE_PUBLISHABLE_KEYS, or SUPABASE_ANON_KEY is required");
-}
-
-export function supabaseForUser(ctx: ToolContext) {
-  const token = ctx.getToken();
-  if (!token) throw new Error("supabaseForUser requires a verified OAuth token");
-  return createClient(supabaseProjectUrl(), supabasePublishableKey(), {
-    global: { headers: { Authorization: `Bearer ${token}` } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
 }

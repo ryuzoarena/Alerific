@@ -1,6 +1,7 @@
+import { createClient } from "@supabase/supabase-js";
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-import { supabaseForUser } from "../supabase";
+import { supabaseProjectUrl, supabasePublishableKey } from "../supabase";
 
 export default defineTool({
   name: "add_song_to_playlist",
@@ -15,7 +16,12 @@ export default defineTool({
     if (!ctx.isAuthenticated()) {
       return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     }
-    const supabase = supabaseForUser(ctx);
+    const token = ctx.getToken();
+    if (!token) throw new Error("A verified OAuth token is required");
+    const supabase = createClient(supabaseProjectUrl(), supabasePublishableKey(), {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
     const { data: last } = await supabase
       .from("playlist_songs")
       .select("position")
