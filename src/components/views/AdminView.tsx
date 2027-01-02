@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Shield, Users, Music, Trash2, Search } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { useMusicStore } from '@/stores/musicStore';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -74,10 +75,8 @@ export function AdminView() {
   };
 
   const deleteSong = async (id: string, title: string) => {
-    const { error } = await supabase.from('songs').delete().eq('id', id);
-    if (error) {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
-    } else {
+    // Shared delete also removes the audio and cover files.
+    if (await useMusicStore.getState().removeSong(id)) {
       setSongs(s => s.filter(song => song.id !== id));
       toast({ title: 'Deleted', description: `"${title}" has been removed.` });
     }
