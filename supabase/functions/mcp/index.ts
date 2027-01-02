@@ -73,7 +73,7 @@ var search_songs_default = defineTool({
       return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     }
     const supabase = supabaseForUser(ctx);
-    const pattern = `%${query.replace(/[%_]/g, "")}%`;
+    const pattern = `"%${query.replace(/["\\%_]/g, "")}%"`;
     const { data, error } = await supabase.from("songs").select("id, title, artist, album, duration").or(`title.ilike.${pattern},artist.ilike.${pattern},album.ilike.${pattern}`).limit(limit ?? 20);
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     return {
