@@ -45,7 +45,7 @@ export function SearchView({ isDeleteMode, onSelectPlaylist }: SearchViewProps) 
         .from('playlists')
         .select('id, name, owner_username, cover_path, playlist_songs(count)')
         .eq('is_public', true)
-        .or(`name.ilike.%${q}%,owner_username.ilike.%${q}%`)
+        .or(`name.ilike."%${q.replace(/["\\]/g, '')}%",owner_username.ilike."%${q.replace(/["\\]/g, '')}%"`)
         .limit(12);
       if (error) {
         console.error('Playlist search error:', error);
