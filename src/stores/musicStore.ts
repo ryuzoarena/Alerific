@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Song, Playlist, PlayerState } from '@/types/music';
 import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 import { getAudioUrl, getCoverUrl, getPlaylistCoverUrl, deleteAudioFromCloud, deleteCoverFromCloud, uploadPlaylistCover, deletePlaylistCoverFromCloud } from '@/lib/cloudStorage';
 
 
@@ -11,7 +12,7 @@ interface MusicStore {
   songsLoaded: boolean;
   fetchSongs: () => Promise<void>;
   addSong: (song: Song) => void;
-  removeSong: (id: string) => void;
+  removeSong: (id: string) => Promise<boolean>;
   
   // Recently Played (max 3, ordered by most recent)
   recentlyPlayedIds: string[];
@@ -259,21 +260,21 @@ export const useMusicStore = create<MusicStore>()(
       },
       
       removeSong: async (id) => {
-        const song = get().songs.find(s => s.id === id);
-        
-        // Delete from cloud storage
-        if (song?.audio_path) {
-          await deleteAudioFromCloud(song.audio_path).catch(console.error);
-        }
-        if (song?.cover_path) {
-          await deleteCoverFromCloud(song.cover_path).catch(console.error);
-        }
-        
-        // Delete from database
-        await supabase.from('songs').delete().eq('id', id).then(({ error }) => {
+        // Row first: files are only removed after the database confirms the delete (admin only).
+        const { data, error } = await supabase
+          .from('songs')
+          .delete()
+          .eq('id', id)
+          .select('audio_path, cover_path');
+        if (error || !data?.length) {
           if (error) console.error('Error deleting song from DB:', error);
-        });
-        
+          toast.error('Lagu tidak terhapus. Hanya admin yang bisa menghapus lagu.');
+          return false;
+        }
+        const { audio_path, cover_path } = data[0];
+        if (audio_path) await deleteAudioFromCloud(audio_path).catch(console.error);
+        if (cover_path) await deleteCoverFromCloud(cover_path).catch(console.error);
+
         set((state) => ({
           songs: state.songs.filter(s => s.id !== id),
           playlists: state.playlists.map(p => ({
@@ -281,6 +282,7 @@ export const useMusicStore = create<MusicStore>()(
             songIds: p.songIds.filter(sid => sid !== id)
           }))
         }));
+        return true;
       },
 
       // User Queue actions
