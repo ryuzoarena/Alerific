@@ -16,7 +16,7 @@ export default defineTool({
       return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     }
     const supabase = supabaseForUser(ctx);
-    const pattern = `%${query.replace(/[%_]/g, "")}%`;
+    const pattern = `"%${query.replace(/["\\%_]/g, "")}%"`;
     const { data, error } = await supabase
       .from("songs")
       .select("id, title, artist, album, duration")
